@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ゲーム警察庁 | 安全で公正なゲーム社会の実現に向けて</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome (Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Noto Sans JP & Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans JP"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        npa: {
+                            dark: '#0a192f',
+                            navy: '#0f294a',
+                            blue: '#1e3a8a',
+                            accent: '#c5a059', // 警察章を想起させるゴールド
+                            light: '#f1f5f9',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .page-section {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        .page-section.active {
+            display: block;
+        }
+        .dash-tab-content {
+            display: none;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+        .dash-tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        /* トースト通知アニメーション */
+        #toast {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- 最上部デモ明記バー -->
+    <div class="bg-npa-dark text-slate-300 text-xs py-1.5 px-4 text-center border-b border-slate-700">
+        ※本サイトは架空の組織「ゲーム警察庁」のデモページです。実在の官公庁・警察機関とは一切関係ありません。
+    </div>
+
+    <!-- ヘッダー -->
+    <header class="bg-npa-navy text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- ロゴ・庁名 -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchPage('home')">
+                    <div class="w-11 h-11 rounded-full bg-npa-dark border-2 border-npa-accent flex items-center justify-center shadow-inner shrink-0">
+                        <i class="fa-solid fa-shield-halved text-npa-accent text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-wider leading-tight">ゲーム警察庁</h1>
+                        <p class="text-[10px] sm:text-xs text-slate-300 tracking-wide">安全で公正なゲーム社会の実現に向けて</p>
+                    </div>
+                </div>
+
+                <!-- PC用ナビゲーション -->
+                <nav class="hidden md:flex items-center space-x-1">
+                    <button onclick="switchPage('home')" class="nav-btn px-3.5 py-2 rounded-md text-sm font-medium hover:bg-blue-900/60 transition">ホーム</button>
+                    <button onclick="switchPage('about')" class="nav-btn px-3.5 py-2 rounded-md text-sm font-medium hover:bg-blue-900/60 transition">組織概要</button>
+                    <button onclick="switchPage('guidelines')" class="nav-btn px-3.5 py-2 rounded-md text-sm font-medium hover:bg-blue-900/60 transition">法令・ガイドライン</button>
+                    <button onclick="switchPage('report')" class="nav-btn px-3.5 py-2 rounded-md text-sm font-medium hover:bg-blue-900/60 transition">通報・相談窓口</button>
+                    <div id="header-auth-area" class="pl-3 ml-2 border-l border-slate-600 flex items-center space-x-2">
+                        <!-- JSでログイン状態に応じて切替 -->
+                        <button onclick="switchPage('login')" class="bg-npa-accent hover:bg-amber-600 text-npa-dark font-bold px-4 py-2 rounded-md text-sm transition shadow flex items-center space-x-2">
+                            <i class="fa-solid fa-user-lock"></i>
+                            <span>職員ログイン</span>
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- モバイル用メニューボタン -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="p-2 rounded-md text-slate-200 hover:bg-blue-900 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- モバイル用ナビゲーションメニュー -->
+        <div id="mobile-menu" class="hidden md:hidden bg-npa-dark border-t border-slate-700 px-4 pt-2 pb-4 space-y-1">
+            <button onclick="switchPage('home')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium text-white hover:bg-blue-900">ホーム</button>
+            <button onclick="switchPage('about')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium text-white hover:bg-blue-900">組織概要</button>
+            <button onclick="switchPage('guidelines')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium text-white hover:bg-blue-900">法令・ガイドライン</button>
+            <button onclick="switchPage('report')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium text-white hover:bg-blue-900">通報・相談窓口</button>
+            <div id="mobile-auth-area" class="pt-2 border-t border-slate-700 space-y-1">
+                <!-- JSでログイン状態に応じて切替 -->
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-grow">
+
+        <!-- ==========================================
+             1. ホーム（トップページ）
+             ========================================== -->
+        <section id="page-home" class="page-section active">
+            <!-- メインヒーローセクション -->
+            <div class="relative bg-npa-navy text-white py-16 sm:py-24 overflow-hidden">
+                <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-10">
+                    <div class="max-w-2xl text-center lg:text-left">
+                        <div class="inline-block px-3 py-1 bg-blue-900/80 border border-blue-700 rounded-full text-xs text-blue-200 mb-4">
+                            公式ポータルサイト
+                        </div>
+                        <h2 id="home-hero-title" class="text-3xl sm:text-5xl font-bold tracking-tight mb-4">ゲーム警察庁</h2>
+                        <p id="home-hero-subtitle" class="text-lg sm:text-xl text-slate-200 font-medium mb-8">
+                            安全で公正なゲーム社会の実現に向けて
+                        </p>
+                        <div class="flex flex-wrap justify-center lg:justify-start gap-4">
+                            <button onclick="switchPage('report')" class="bg-red-700 hover:bg-red-800 text-white font-bold px-6 py-3 rounded-lg shadow transition flex items-center space-x-2">
+                                <i class="fa-solid fa-bullhorn"></i>
+                                <span>不正行為を通報する</span>
+                            </button>
+                            <button onclick="switchPage('guidelines')" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-medium px-6 py-3 rounded-lg transition">
+                                法令・ガイドラインを見る
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 右側：職員ポータルへのクイックアクセスカード -->
+                    <div class="w-full max-w-sm bg-npa-dark/90 border border-slate-700 rounded-xl p-6 shadow-xl">
+                        <div class="flex items-center space-x-3 mb-3">
+                            <i class="fa-solid fa-id-badge text-npa-accent text-2xl"></i>
+                            <h3 class="text-lg font-bold text-white">警察庁職員専用ポータル</h3>
+                        </div>
+                        <p class="text-sm text-slate-300 mb-5 leading-relaxed">
+                            通報案件の確認、新着情報・ホームページ内容・長官挨拶の編集はこちらからログインしてください。
+                        </p>
+                        <button onclick="switchPage('login')" class="w-full bg-npa-accent hover:bg-amber-600 text-npa-dark font-bold py-2.5 rounded-lg transition shadow flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-right-to-bracket"></i>
+                            <span>職員専用画面へ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+                <!-- 緊急注意喚起バナー -->
+                <div id="home-alert-banner" class="bg-red-50 border-l-4 border-red-700 rounded-r-lg p-6 shadow-sm">
+                    <div class="flex items-start space-x-4">
+                        <div class="text-red-700 mt-0.5 shrink-0">
+                            <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 id="home-alert-title" class="text-lg font-bold text-red-800 mb-2">【緊急注意喚起】不正ツール・フィッシングサイトに関する注意</h3>
+                            <p id="home-alert-body" class="text-sm sm:text-base text-red-900 leading-relaxed whitespace-pre-line"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 新着情報・お知らせ一覧 -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-100 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-npa-navy flex items-center">
+                            <i class="fa-solid fa-newspaper mr-2 text-npa-blue"></i>新着情報・お知らせ
+                        </h3>
+                        <span class="text-xs text-slate-500">公式発表</span>
+                    </div>
+                    <ul id="home-news-list" class="divide-y divide-slate-200">
+                        <!-- JSで動的レンダリング -->
+                    </ul>
+                </div>
+
+                <!-- 主な業務（3カラム） -->
+                <div>
+                    <div class="flex items-center mb-6">
+                        <div class="w-1.5 h-6 bg-npa-navy mr-3 rounded-full"></div>
+                        <h3 class="text-xl font-bold text-npa-navy">主な業務</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 hover:shadow-md transition">
+                            <div class="w-12 h-12 rounded-lg bg-blue-50 text-npa-navy flex items-center justify-center mb-4">
+                                <i class="fa-solid fa-radar text-2xl"></i>
+                            </div>
+                            <h4 class="text-lg font-bold text-npa-navy mb-2">サイバーパトロール</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                24時間365日体制で、オンラインゲーム内の不正ツール使用や悪質なチャット行為を監視し、被害の未然防止に努めています。
+                            </p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 hover:shadow-md transition">
+                            <div class="w-12 h-12 rounded-lg bg-blue-50 text-npa-navy flex items-center justify-center mb-4">
+                                <i class="fa-solid fa-shield-virus text-2xl"></i>
+                            </div>
+                            <h4 class="text-lg font-bold text-npa-navy mb-2">チート・不正対策</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                ゲーム開発会社と連携し、プログラムの改ざんやRMT（リアルマネートレード）、グリッチの悪用に対する取り締まりを行います。
+                            </p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 hover:shadow-md transition">
+                            <div class="w-12 h-12 rounded-lg bg-blue-50 text-npa-navy flex items-center justify-center mb-4">
+                                <i class="fa-solid fa-handshake-angle text-2xl"></i>
+                            </div>
+                            <h4 class="text-lg font-bold text-npa-navy mb-2">マナー啓発活動</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                すべてのプレイヤーが快適に遊べるよう、暴言・煽り行為の防止やルール遵守を呼びかける広報・教育活動を実施しています。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             2. 組織概要
+             ========================================== -->
+        <section id="page-about" class="page-section">
+            <div class="bg-npa-navy text-white py-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-2xl sm:text-3xl font-bold">組織概要</h2>
+                    <p class="text-sm text-slate-300 mt-1">長官あいさつ、任務および各部署の役割について</p>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+                <!-- 長官あいさつ（CMS編集対象） -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-npa-navy text-white px-6 py-4 flex items-center">
+                        <i class="fa-solid fa-user-tie mr-2.5 text-npa-accent"></i>
+                        <h3 class="text-lg font-bold">長官あいさつ</h3>
+                    </div>
+                    <div class="p-6 sm:p-8 flex flex-col md:flex-row gap-8 items-start">
+                        <div class="w-full md:w-48 shrink-0 flex flex-col items-center text-center bg-slate-50 border border-slate-200 rounded-xl p-5">
+                            <div class="w-24 h-24 rounded-full bg-npa-navy text-npa-accent flex items-center justify-center mb-3 shadow-inner border-2 border-npa-accent">
+                                <i class="fa-solid fa-shield-halved text-4xl"></i>
+                            </div>
+                            <p id="about-chief-title" class="text-xs font-bold text-slate-500">ゲーム警察庁 長官</p>
+                            <p id="about-chief-name" class="text-lg font-bold text-npa-navy mt-1">佐藤 誠一</p>
+                        </div>
+                        <div class="flex-grow">
+                            <p id="about-chief-message" class="text-slate-700 leading-relaxed whitespace-pre-line text-sm sm:text-base"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 任務・ミッション -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-8">
+                    <h3 class="text-xl font-bold text-npa-navy border-b border-slate-200 pb-3 mb-4 flex items-center">
+                        <i class="fa-solid fa-flag mr-2 text-npa-accent"></i>任務（ミッション）
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed text-base">
+                        ゲーム警察庁は、ゲーム世界における秩序と公正さを維持し、すべてのプレイヤーの権利と安全を守ることを目的とした架空の機関です。不正行為の徹底的な排除と、互いを尊重し合う健全なコミュニティの形成を目指し、日々活動しています。
+                    </p>
+                </div>
+
+                <!-- 主な部署 -->
+                <div>
+                    <h3 class="text-xl font-bold text-npa-navy mb-6 flex items-center">
+                        <div class="w-1.5 h-6 bg-npa-navy mr-3 rounded-full"></div>主な部署
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex space-x-4">
+                            <div class="w-12 h-12 rounded-lg bg-slate-100 text-npa-navy flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-users text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold text-npa-navy mb-1">生活安全部（マナー課）</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    暴言、遅延行為、味方への妨害行為（トロール）などの指導・啓発を担当。初心者プレイヤーが安心して遊べる環境づくりを推進します。
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex space-x-4">
+                            <div class="w-12 h-12 rounded-lg bg-slate-100 text-npa-navy flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-laptop-code text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold text-npa-navy mb-1">サイバー犯罪対策部</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    チートツールの開発・配布、アカウントハッキング、フィッシングサイト、DDoS攻撃の捜査および技術的対策を担当します。
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex space-x-4">
+                            <div class="w-12 h-12 rounded-lg bg-slate-100 text-npa-navy flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-server text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold text-npa-navy mb-1">交通部（サーバー管理課）</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    サーバー負荷軽減のためのマナー呼びかけ、不正なラグスイッチの使用や接続障害を引き起こす行為の取り締まりを担当します。
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex space-x-4">
+                            <div class="w-12 h-12 rounded-lg bg-slate-100 text-npa-navy flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-bullhorn text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold text-npa-navy mb-1">広報室</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    公式SNSでの注意喚起、摘発結果の公表、安全ガイドラインの周知およびプレイヤーからの相談窓口の運営を担当します。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             3. 法令・ガイドライン
+             ========================================== -->
+        <section id="page-guidelines" class="page-section">
+            <div class="bg-npa-navy text-white py-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-2xl sm:text-3xl font-bold">法令・ガイドライン</h2>
+                    <p class="text-sm text-slate-300 mt-1">ゲーム秩序維持条例に基づく禁止事項</p>
+                </div>
+            </div>
+
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-10">
+                    <p class="text-slate-700 mb-8 leading-relaxed">
+                        以下の行為は、当庁が定める<strong>「ゲーム秩序維持条例」</strong>において明確に禁止されています。違反が確認された場合、アカウントの警告・一時停止または永久追放等の厳正な措置の対象となります。
+                    </p>
+
+                    <div class="space-y-6">
+                        <div class="border border-slate-200 rounded-lg p-5 bg-slate-50">
+                            <h3 class="text-lg font-bold text-npa-navy mb-2 flex items-center">
+                                <span class="bg-npa-navy text-white text-xs font-bold px-2.5 py-1 rounded mr-3">第1条</span>
+                                不正プログラム（チート・マクロ）の使用
+                            </h3>
+                            <p class="text-sm text-slate-700 leading-relaxed pl-14">
+                                ゲームの公正な進行を妨げる外部ツール（エイムボット、ウォールハック、自動操作マクロ等）の使用・開発・配布および所持を禁止します。
+                            </p>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-lg p-5 bg-slate-50">
+                            <h3 class="text-lg font-bold text-npa-navy mb-2 flex items-center">
+                                <span class="bg-npa-navy text-white text-xs font-bold px-2.5 py-1 rounded mr-3">第2条</span>
+                                グリッチ（バグ）の悪用
+                            </h3>
+                            <p class="text-sm text-slate-700 leading-relaxed pl-14">
+                                意図的にプログラムの不具合を利用し、アイテムの不正増殖やマップ外への移動など、不当な利益や優位性を得る行為を禁止します。
+                            </p>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-lg p-5 bg-slate-50">
+                            <h3 class="text-lg font-bold text-npa-navy mb-2 flex items-center">
+                                <span class="bg-npa-navy text-white text-xs font-bold px-2.5 py-1 rounded mr-3">第3条</span>
+                                ハラスメント行為
+                            </h3>
+                            <p class="text-sm text-slate-700 leading-relaxed pl-14">
+                                チャットやボイスチャットでの誹謗中傷、脅迫、過度な煽り、特定プレイヤーへの粘着行為など、他者を不快にさせる言動を禁止します。
+                            </p>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-lg p-5 bg-slate-50">
+                            <h3 class="text-lg font-bold text-npa-navy mb-2 flex items-center">
+                                <span class="bg-npa-navy text-white text-xs font-bold px-2.5 py-1 rounded mr-3">第4条</span>
+                                利敵・放置行為（トロール・AFK）
+                            </h3>
+                            <p class="text-sm text-slate-700 leading-relaxed pl-14">
+                                故意に自チームを敗北へ導く行為、味方への過度な妨害、および無断での長時間の離席・放置行為を禁止します。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             4. 通報・相談窓口
+             ========================================== -->
+        <section id="page-report" class="page-section">
+            <div class="bg-npa-navy text-white py-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-2xl sm:text-3xl font-bold">通報・相談窓口</h2>
+                    <p class="text-sm text-slate-300 mt-1">不正行為・悪質プレイヤーに関する情報提供フォーム</p>
+                </div>
+            </div>
+
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <!-- 送信完了メッセージ -->
+                <div id="report-success-msg" class="hidden mb-6 bg-emerald-50 border-l-4 border-emerald-600 p-5 rounded-r-lg shadow-sm">
+                    <div class="flex items-start space-x-3">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-xl mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-emerald-800">通報を受理いたしました</h4>
+                            <p class="text-sm text-emerald-700 mt-1">
+                                情報提供ありがとうございます。受付番号 <span id="report-receipt-id" class="font-mono font-bold"></span> として職員専用画面の案件一覧へリアルタイム登録されました。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                    <p class="text-sm text-slate-600 mb-6 pb-4 border-b border-slate-200">
+                        不正行為や悪質なプレイヤーを見かけた場合は、以下の情報をご記入の上、送信してください。提供された情報は職員専用画面を通じて迅速に確認されます。
+                    </p>
+
+                    <form id="report-form" class="space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">発生日時 <span class="text-red-600">*</span></label>
+                                <input type="datetime-local" id="rep-date" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy focus:border-npa-navy">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">違反内容 <span class="text-red-600">*</span></label>
+                                <select id="rep-category" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-npa-navy focus:border-npa-navy">
+                                    <option value="">選択してください</option>
+                                    <option value="チート">チート・不正ツール</option>
+                                    <option value="暴言">暴言・ハラスメント</option>
+                                    <option value="利敵行為">利敵・放置行為</option>
+                                    <option value="グリッチ悪用">グリッチ（バグ）悪用</option>
+                                    <option value="その他">その他</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">ゲームタイトル / サーバー名 <span class="text-red-600">*</span></label>
+                            <input type="text" id="rep-game" required placeholder="例：Apex / Tokyo-1" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy focus:border-npa-navy">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">対象プレイヤーID <span class="text-red-600">*</span></label>
+                            <input type="text" id="rep-target" required placeholder="例：Cheater_999" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy focus:border-npa-navy">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">詳細・証拠リンク</label>
+                            <textarea id="rep-evidence" rows="4" placeholder="スクリーンショットや動画のリンク、状況の詳細などをご記入ください。" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy focus:border-npa-navy"></textarea>
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit" class="w-full bg-npa-navy hover:bg-blue-900 text-white font-bold py-3 rounded-lg shadow transition flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>通報を送信する</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             5. 警察庁職員ログイン画面
+             ========================================== -->
+        <section id="page-login" class="page-section">
+            <div class="max-w-md mx-auto px-4 py-16 sm:py-24">
+                <div class="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+                    <div class="bg-npa-navy text-white px-6 py-6 text-center">
+                        <div class="w-14 h-14 rounded-full bg-npa-dark border-2 border-npa-accent flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-solid fa-user-shield text-npa-accent text-2xl"></i>
+                        </div>
+                        <h2 class="text-xl font-bold tracking-wider">警察庁職員ログイン</h2>
+                        <p class="text-xs text-slate-300 mt-1">内部関係者専用認証システム</p>
+                    </div>
+
+                    <div class="p-6 sm:p-8">
+                        <div id="login-error" class="hidden mb-5 bg-red-50 border border-red-300 text-red-700 text-sm px-4 py-3 rounded-lg flex items-center space-x-2">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>IDまたはパスワードが正しくありません。</span>
+                        </div>
+
+                        <form id="login-form" class="space-y-5">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">職員ID</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                        <i class="fa-solid fa-id-card"></i>
+                                    </span>
+                                    <input type="text" id="login-id" required placeholder="IDを入力" class="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy focus:border-npa-navy">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">パスワード</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                        <i class="fa-solid fa-key"></i>
+                                    </span>
+                                    <input type="password" id="login-pw" required placeholder="パスワードを入力" class="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy focus:border-npa-navy">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-npa-navy hover:bg-blue-900 text-white font-bold py-3 rounded-lg shadow transition flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-right-to-bracket"></i>
+                                <span>ログイン</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             6. 職員専用画面（ダッシュボード & CMS編集機能）
+             ========================================== -->
+        <section id="page-dashboard" class="page-section">
+            <div class="bg-npa-dark text-white py-5 border-b border-npa-accent">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center space-x-3">
+                        <span class="px-2.5 py-1 rounded bg-emerald-600 text-white text-xs font-bold">認証済</span>
+                        <h2 class="text-lg sm:text-xl font-bold tracking-wide">職員専用画面（CMS・案件管理）</h2>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="resetAllData()" class="bg-slate-700 hover:bg-amber-700 text-slate-200 hover:text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>初期データにリセット</span>
+                        </button>
+                        <button onclick="logout()" class="bg-slate-700 hover:bg-red-700 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-lg transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>ログアウト</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+                <!-- タブナビゲーション -->
+                <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+                    <button onclick="switchDashTab('reports')" data-tab="reports" class="dash-tab-btn px-4 py-2.5 rounded-lg text-sm font-bold bg-npa-navy text-white shadow transition flex items-center space-x-2">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>① 通報案件一覧</span>
+                    </button>
+                    <button onclick="switchDashTab('news')" data-tab="news" class="dash-tab-btn px-4 py-2.5 rounded-lg text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition flex items-center space-x-2">
+                        <i class="fa-solid fa-newspaper"></i>
+                        <span>② お知らせ管理</span>
+                    </button>
+                    <button onclick="switchDashTab('homepage')" data-tab="homepage" class="dash-tab-btn px-4 py-2.5 rounded-lg text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition flex items-center space-x-2">
+                        <i class="fa-solid fa-globe"></i>
+                        <span>③ ホームページ編集</span>
+                    </button>
+                    <button onclick="switchDashTab('chief')" data-tab="chief" class="dash-tab-btn px-4 py-2.5 rounded-lg text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition flex items-center space-x-2">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <span>④ 長官の挨拶編集</span>
+                    </button>
+                </div>
+
+                <!-- ① 通報案件一覧タブ -->
+                <div id="dash-tab-reports" class="dash-tab-content active space-y-6">
+                    <!-- ステータスカード -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 mb-1">受付済（未着手）</p>
+                                <p class="text-2xl font-bold text-red-700"><span id="stat-received-count">0</span> <span class="text-sm font-normal text-slate-600">件</span></p>
+                            </div>
+                            <div class="w-11 h-11 rounded-full bg-red-50 text-red-600 flex items-center justify-center"><i class="fa-solid fa-inbox text-xl"></i></div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 mb-1">調査中</p>
+                                <p class="text-2xl font-bold text-amber-600"><span id="stat-investigating-count">0</span> <span class="text-sm font-normal text-slate-600">件</span></p>
+                            </div>
+                            <div class="w-11 h-11 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-magnifying-glass text-xl"></i></div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 mb-1">対応完了</p>
+                                <p class="text-2xl font-bold text-emerald-700"><span id="stat-done-count">0</span> <span class="text-sm font-normal text-slate-600">件</span></p>
+                            </div>
+                            <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-check-double text-xl"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-slate-100 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                            <h3 class="text-base font-bold text-npa-navy">受付済み通報案件一覧</h3>
+                            <button onclick="switchPage('report')" class="text-xs font-bold text-npa-blue hover:underline">＋ 通報窓口を開く</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="w-full text-left border-collapse min-w-[820px]">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                        <th class="py-3 px-4 font-bold">受付番号</th>
+                                        <th class="py-3 px-4 font-bold">発生日時</th>
+                                        <th class="py-3 px-4 font-bold">ゲーム / サーバー</th>
+                                        <th class="py-3 px-4 font-bold">対象ID</th>
+                                        <th class="py-3 px-4 font-bold">違反内容</th>
+                                        <th class="py-3 px-4 font-bold">ステータス変更</th>
+                                        <th class="py-3 px-4 font-bold text-center">削除</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reports-table-body" class="divide-y divide-slate-200 text-sm">
+                                    <!-- JSで描画 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ② お知らせ管理タブ -->
+                <div id="dash-tab-news" class="dash-tab-content space-y-6">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                        <h3 class="text-base font-bold text-npa-navy mb-4 pb-2 border-b border-slate-200" id="news-form-heading">
+                            新着情報・お知らせを新規追加
+                        </h3>
+                        <form id="news-form" class="space-y-4">
+                            <input type="hidden" id="news-edit-index" value="-1">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">日付 <span class="text-red-600">*</span></label>
+                                    <input type="text" id="news-date" required placeholder="例：2026/12/30" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">カテゴリ <span class="text-red-600">*</span></label>
+                                    <select id="news-category" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-npa-navy">
+                                        <option value="お知らせ">お知らせ</option>
+                                        <option value="摘発情報">摘発情報</option>
+                                        <option value="啓発">啓発</option>
+                                        <option value="重要">重要</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">タイトル <span class="text-red-600">*</span></label>
+                                    <input type="text" id="news-title" required placeholder="お知らせの見出しを入力" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy">
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 pt-1">
+                                <button type="submit" id="news-submit-btn" class="bg-npa-navy hover:bg-blue-900 text-white text-sm font-bold px-5 py-2.5 rounded-lg shadow transition">
+                                    追加する
+                                </button>
+                                <button type="button" id="news-cancel-btn" onclick="cancelNewsEdit()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold px-4 py-2.5 rounded-lg transition">
+                                    キャンセル
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-slate-100 px-6 py-3.5 border-b border-slate-200">
+                            <h3 class="text-base font-bold text-npa-navy">登録済みお知らせ一覧</h3>
+                        </div>
+                        <div class="table-container">
+                            <table class="w-full text-left border-collapse min-w-[600px]">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200">
+                                        <th class="py-3 px-4 font-bold">日付</th>
+                                        <th class="py-3 px-4 font-bold">カテゴリ</th>
+                                        <th class="py-3 px-4 font-bold">タイトル</th>
+                                        <th class="py-3 px-4 font-bold text-right">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cms-news-table-body" class="divide-y divide-slate-200 text-sm">
+                                    <!-- JSで描画 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ③ ホームページ編集タブ -->
+                <div id="dash-tab-homepage" class="dash-tab-content">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8 max-w-3xl">
+                        <h3 class="text-lg font-bold text-npa-navy mb-5 pb-2 border-b border-slate-200">ホームページ表示内容の編集</h3>
+                        <form id="homepage-form" class="space-y-5">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">メインタイトル</label>
+                                <input type="text" id="cms-hero-title" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">サブタイトル</label>
+                                <input type="text" id="cms-hero-subtitle" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy">
+                            </div>
+
+                            <div class="pt-4 border-t border-slate-200 space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-sm font-bold text-slate-700">緊急注意喚起バナーの表示</label>
+                                    <label class="inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="cms-alert-visible" class="sr-only peer">
+                                        <div class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-red-700 relative transition after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+                                        <span class="ml-2 text-xs font-bold text-slate-600">表示ON</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1.5">バナー見出し</label>
+                                    <input type="text" id="cms-alert-title" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1.5">バナー本文</label>
+                                    <textarea id="cms-alert-body" rows="4" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="pt-2">
+                                <button type="submit" class="bg-npa-navy hover:bg-blue-900 text-white font-bold px-6 py-2.5 rounded-lg shadow transition flex items-center space-x-2">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    <span>保存してホームへ反映</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ④ 長官の挨拶編集タブ -->
+                <div id="dash-tab-chief" class="dash-tab-content">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8 max-w-3xl">
+                        <h3 class="text-lg font-bold text-npa-navy mb-5 pb-2 border-b border-slate-200">長官の挨拶編集（組織概要ページへ反映）</h3>
+                        <form id="chief-form" class="space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1.5">長官の肩書き</label>
+                                    <input type="text" id="cms-chief-title" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1.5">長官の氏名</label>
+                                    <input type="text" id="cms-chief-name" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-npa-navy">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">あいさつ本文</label>
+                                <textarea id="cms-chief-message" rows="7" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-npa-navy"></textarea>
+                            </div>
+                            <div class="pt-2">
+                                <button type="submit" class="bg-npa-navy hover:bg-blue-900 text-white font-bold px-6 py-2.5 rounded-lg shadow transition flex items-center space-x-2">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    <span>保存して組織概要へ反映</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="bg-npa-dark text-slate-400 text-xs py-8 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-shield-halved text-npa-accent"></i>
+                <span class="font-bold text-slate-200">ゲーム警察庁</span>
+                <span>（National Game Police Agency）</span>
+            </div>
+            <p class="text-center sm:text-right">
+                ※本サイトは架空のデモサイトです。 &copy; 2026 ゲーム警察庁
+            </p>
+        </div>
+    </footer>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 bg-emerald-700 text-white px-5 py-3 rounded-lg shadow-xl flex items-center space-x-2.5 text-sm font-bold opacity-0 translate-y-4 pointer-events-none">
+        <i class="fa-solid fa-circle-check text-lg"></i>
+        <span id="toast-msg">保存しました</span>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        const STORAGE_KEY = 'game_npa_cms_data_v1';
+        const AUTH_ID = 'NPAgame';
+        const AUTH_PW = 'yoshi4401tomato';
+        let isLoggedIn = false;
+
+        // デフォルトの初期データ
+        const DEFAULT_DATA = {
+            home: {
+                heroTitle: 'ゲーム警察庁',
+                heroSubtitle: '安全で公正なゲーム社会の実現に向けて',
+                alertVisible: true,
+                alertTitle: '【緊急注意喚起】不正ツール・フィッシングサイトに関する注意',
+                alertBody: '現在、人気オンラインゲーム内において「不正なアイテム増殖ツール」や「アカウント乗っ取りを狙ったフィッシングサイト」が急増しています。怪しいリンクや外部ツールのダウンロードは絶対に行わないでください。'
+            },
+            chief: {
+                title: 'ゲーム警察庁 長官',
+                name: '佐藤 誠一',
+                message: '日頃よりゲーム警察庁の活動にご理解とご協力をいただき、誠にありがとうございます。\n\nオンラインゲームは、世代や地域を越えて多くの人々が交流し、喜びを分かち合うことのできる素晴らしい空間です。一方で、チートツールの使用や悪質なハラスメント行為など、秩序を乱す問題も発生しています。\n\n当庁は、すべてのプレイヤーが安心して公正に競技・交流を楽しめる環境を守るため、関係各所と連携し、今後とも厳正かつ迅速な対応に努めてまいります。'
+            },
+            news: [
+                { date: '2026/12/30', category: 'お知らせ', title: '年末年始におけるオンラインゲーム巡回強化期間について' },
+                { date: '2026/12/20', category: '摘発情報', title: '第4回 チート・改造行為一斉摘発の結果を公表しました' },
+                { date: '2026/12/10', category: '啓発', title: '初心者プレイヤー向け「安心・安全なマルチプレイの手引き」を公開' }
+            ],
+            reports: [
+                {
+                    id: 'GP-2026-0102',
+                    date: '2026/12/30 09:15',
+                    game: 'Apex / Tokyo-2',
+                    target: 'AimGod_X99',
+                    category: 'チート',
+                    evidence: 'リプレイ動画あり（壁越し射撃を確認）',
+                    status: '受付済'
+                },
+                {
+                    id: 'GP-2026-0101',
+                    date: '2026/12/29 22:40',
+                    game: 'VALORANT / Asia',
+                    target: 'ToxicPlayer01',
+                    category: '暴言',
+                    evidence: 'チャットログ保存済み',
+                    status: '調査中'
+                },
+                {
+                    id: 'GP-2026-0100',
+                    date: '2026/12/28 18:05',
+                    game: 'Minecraft / Survival-1',
+                    target: 'DupeMaster',
+                    category: 'グリッチ悪用',
+                    evidence: 'アイテム増殖バグの悪用報告',
+                    status: '対応完了'
+                }
+            ]
+        };
+
+        // localStorage から読み込み（なければ初期データ）
+        let appData = loadData();
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) return JSON.parse(saved);
+            } catch (e) {
+                console.warn('localStorage読み込みエラー:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveData(toastMessage) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                renderPublicSite();
+                if (toastMessage) showToast(toastMessage);
+            } catch (e) {
+                console.warn('localStorage保存エラー:', e);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 2600);
+        }
+
+        function resetAllData() {
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveData('初期データにリセットしました');
+            renderDashboard();
+        }
+
+        // ヘッダー認証エリアの描画
+        function renderAuthNav() {
+            const pcArea = document.getElementById('header-auth-area');
+            const mobArea = document.getElementById('mobile-auth-area');
+
+            if (isLoggedIn) {
+                pcArea.innerHTML = `
+                    <button onclick="switchPage('dashboard')" class="bg-npa-accent hover:bg-amber-600 text-npa-dark font-bold px-3.5 py-2 rounded-md text-sm transition shadow flex items-center space-x-1.5">
+                        <i class="fa-solid fa-sliders"></i><span>職員専用画面</span>
+                    </button>
+                    <button onclick="logout()" class="bg-slate-700 hover:bg-red-700 text-white font-medium px-3 py-2 rounded-md text-sm transition">
+                        ログアウト
+                    </button>
+                `;
+                mobArea.innerHTML = `
+                    <button onclick="switchPage('dashboard')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-bold bg-npa-accent text-npa-dark">
+                        <i class="fa-solid fa-sliders mr-2"></i>職員専用画面
+                    </button>
+                    <button onclick="logout()" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium text-red-300 hover:bg-red-900/40">
+                        <i class="fa-solid fa-right-from-bracket mr-2"></i>ログアウト
+                    </button>
+                `;
+            } else {
+                pcArea.innerHTML = `
+                    <button onclick="switchPage('login')" class="bg-npa-accent hover:bg-amber-600 text-npa-dark font-bold px-4 py-2 rounded-md text-sm transition shadow flex items-center space-x-2">
+                        <i class="fa-solid fa-user-lock"></i><span>職員ログイン</span>
+                    </button>
+                `;
+                mobArea.innerHTML = `
+                    <button onclick="switchPage('login')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-bold bg-npa-accent text-npa-dark">
+                        <i class="fa-solid fa-user-lock mr-2"></i>職員ログイン
+                    </button>
+                `;
+            }
+        }
+
+        // 公開ページ（ホーム・組織概要）の描画
+        function renderPublicSite() {
+            // ホーム
+            document.getElementById('home-hero-title').textContent = appData.home.heroTitle;
+            document.getElementById('home-hero-subtitle').textContent = appData.home.heroSubtitle;
+
+            const banner = document.getElementById('home-alert-banner');
+            if (appData.home.alertVisible) {
+                banner.classList.remove('hidden');
+                document.getElementById('home-alert-title').textContent = appData.home.alertTitle;
+                document.getElementById('home-alert-body').textContent = appData.home.alertBody;
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            // お知らせ一覧（ホーム）
+            const newsList = document.getElementById('home-news-list');
+            newsList.innerHTML = '';
+            if (appData.news.length === 0) {
+                newsList.innerHTML = '<li class="px-6 py-6 text-sm text-slate-500 text-center">現在、掲載中のお知らせはありません。</li>';
+            } else {
+                appData.news.forEach(item => {
+                    const badgeClass = getNewsBadgeClass(item.category);
+                    const li = document.createElement('li');
+                    li.className = 'px-6 py-4 hover:bg-slate-50 transition flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4';
+                    li.innerHTML = `
+                        <div class="flex items-center space-x-3 shrink-0">
+                            <span class="text-sm font-mono text-slate-600">${escapeHtml(item.date)}</span>
+                            <span class="px-2.5 py-0.5 text-xs font-bold rounded ${badgeClass}">${escapeHtml(item.category)}</span>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-800 font-medium">${escapeHtml(item.title)}</span>
+                    `;
+                    newsList.appendChild(li);
+                });
+            }
+
+            // 組織概要（長官あいさつ）
+            document.getElementById('about-chief-title').textContent = appData.chief.title;
+            document.getElementById('about-chief-name').textContent = appData.chief.name;
+            document.getElementById('about-chief-message').textContent = appData.chief.message;
+        }
+
+        function getNewsBadgeClass(category) {
+            switch (category) {
+                case '摘発情報': return 'bg-red-100 text-red-800';
+                case '啓発': return 'bg-emerald-100 text-emerald-800';
+                case '重要': return 'bg-amber-100 text-amber-800';
+                default: return 'bg-blue-100 text-blue-800';
+            }
+        }
+
+        // ページ切り替え
+        function switchPage(pageId) {
+            if (pageId === 'login' && isLoggedIn) pageId = 'dashboard';
+            if (pageId === 'dashboard' && !isLoggedIn) pageId = 'login';
+
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) target.classList.add('active');
+
+            document.getElementById('mobile-menu').classList.add('hidden');
+            if (pageId === 'dashboard') renderDashboard();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ダッシュボード内タブ切り替え
+        function switchDashTab(tabId) {
+            document.querySelectorAll('.dash-tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('dash-tab-' + tabId).classList.add('active');
+
+            document.querySelectorAll('.dash-tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'dash-tab-btn px-4 py-2.5 rounded-lg text-sm font-bold bg-npa-navy text-white shadow transition flex items-center space-x-2';
+                } else {
+                    btn.className = 'dash-tab-btn px-4 py-2.5 rounded-lg text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition flex items-center space-x-2';
+                }
+            });
+        }
+
+        // ダッシュボード全要素描画
+        function renderDashboard() {
+            // ① 通報案件
+            const tbody = document.getElementById('reports-table-body');
+            tbody.innerHTML = '';
+            let received = 0, investigating = 0, done = 0;
+
+            appData.reports.forEach((rep, idx) => {
+                if (rep.status === '受付済') received++;
+                else if (rep.status === '調査中') investigating++;
+                else done++;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-mono font-medium text-npa-navy">${escapeHtml(rep.id)}</td>
+                    <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(rep.date)}</td>
+                    <td class="py-3 px-4 font-medium">${escapeHtml(rep.game)}</td>
+                    <td class="py-3 px-4 font-mono">${escapeHtml(rep.target)}</td>
+                    <td class="py-3 px-4">${escapeHtml(rep.category)}</td>
+                    <td class="py-3 px-4">
+                        <select onchange="updateReportStatus(${idx}, this.value)" class="rounded border border-slate-300 text-xs font-bold px-2 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-npa-navy">
+                            <option value="受付済" ${rep.status === '受付済' ? 'selected' : ''}>受付済</option>
+                            <option value="調査中" ${rep.status === '調査中' ? 'selected' : ''}>調査中</option>
+                            <option value="対応完了" ${rep.status === '対応完了' ? 'selected' : ''}>対応完了</option>
+                        </select>
+                    </td>
+                    <td class="py-3 px-4 text-center">
+                        <button onclick="deleteReport(${idx})" class="text-red-600 hover:text-red-800 p-1.5 rounded hover:bg-red-50 transition" title="削除">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            if (appData.reports.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-500">通報案件はありません。</td></tr>';
+            }
+
+            document.getElementById('stat-received-count').textContent = received;
+            document.getElementById('stat-investigating-count').textContent = investigating;
+            document.getElementById('stat-done-count').textContent = done;
+
+            // ② お知らせ管理テーブル
+            const newsTbody = document.getElementById('cms-news-table-body');
+            newsTbody.innerHTML = '';
+            appData.news.forEach((item, idx) => {
+                const badgeClass = getNewsBadgeClass(item.category);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-mono whitespace-nowrap">${escapeHtml(item.date)}</td>
+                    <td class="py-3 px-4"><span class="px-2.5 py-0.5 text-xs font-bold rounded ${badgeClass}">${escapeHtml(item.category)}</span></td>
+                    <td class="py-3 px-4 font-medium">${escapeHtml(item.title)}</td>
+                    <td class="py-3 px-4 text-right space-x-2 whitespace-nowrap">
+                        <button onclick="editNews(${idx})" class="text-xs font-bold text-npa-blue hover:underline px-2 py-1">編集</button>
+                        <button onclick="deleteNews(${idx})" class="text-xs font-bold text-red-600 hover:underline px-2 py-1">削除</button>
+                    </td>
+                `;
+                newsTbody.appendChild(tr);
+            });
+
+            // ③ ホームページ編集フォームに現在値を反映
+            document.getElementById('cms-hero-title').value = appData.home.heroTitle;
+            document.getElementById('cms-hero-subtitle').value = appData.home.heroSubtitle;
+            document.getElementById('cms-alert-visible').checked = appData.home.alertVisible;
+            document.getElementById('cms-alert-title').value = appData.home.alertTitle;
+            document.getElementById('cms-alert-body').value = appData.home.alertBody;
+
+            // ④ 長官の挨拶編集フォームに現在値を反映
+            document.getElementById('cms-chief-title').value = appData.chief.title;
+            document.getElementById('cms-chief-name').value = appData.chief.name;
+            document.getElementById('cms-chief-message').value = appData.chief.message;
+        }
+
+        // 通報ステータス更新・削除
+        function updateReportStatus(index, newStatus) {
+            appData.reports[index].status = newStatus;
+            saveData('案件ステータスを更新しました');
+            renderDashboard();
+        }
+
+        function deleteReport(index) {
+            appData.reports.splice(index, 1);
+            saveData('通報案件を削除しました');
+            renderDashboard();
+        }
+
+        // お知らせ追加・編集・削除
+        document.getElementById('news-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const editIdx = parseInt(document.getElementById('news-edit-index').value, 10);
+            const item = {
+                date: document.getElementById('news-date').value.trim(),
+                category: document.getElementById('news-category').value,
+                title: document.getElementById('news-title').value.trim()
+            };
+
+            if (editIdx >= 0) {
+                appData.news[editIdx] = item;
+                saveData('お知らせを更新しました');
+            } else {
+                appData.news.unshift(item);
+                saveData('お知らせを追加しました');
+            }
+            cancelNewsEdit();
+            renderDashboard();
+        });
+
+        function editNews(index) {
+            const item = appData.news[index];
+            document.getElementById('news-edit-index').value = index;
+            document.getElementById('news-date').value = item.date;
+            document.getElementById('news-category').value = item.category;
+            document.getElementById('news-title').value = item.title;
+            document.getElementById('news-form-heading').textContent = 'お知らせを編集';
+            document.getElementById('news-submit-btn').textContent = '更新を保存';
+            document.getElementById('news-cancel-btn').classList.remove('hidden');
+        }
+
+        function cancelNewsEdit() {
+            document.getElementById('news-edit-index').value = -1;
+            document.getElementById('news-form').reset();
+            document.getElementById('news-form-heading').textContent = '新着情報・お知らせを新規追加';
+            document.getElementById('news-submit-btn').textContent = '追加する';
+            document.getElementById('news-cancel-btn').classList.add('hidden');
+        }
+
+        function deleteNews(index) {
+            appData.news.splice(index, 1);
+            saveData('お知らせを削除しました');
+            renderDashboard();
+        }
+
+        // ホームページ編集保存
+        document.getElementById('homepage-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            appData.home.heroTitle = document.getElementById('cms-hero-title').value.trim();
+            appData.home.heroSubtitle = document.getElementById('cms-hero-subtitle').value.trim();
+            appData.home.alertVisible = document.getElementById('cms-alert-visible').checked;
+            appData.home.alertTitle = document.getElementById('cms-alert-title').value.trim();
+            appData.home.alertBody = document.getElementById('cms-alert-body').value.trim();
+            saveData('ホームページ内容を保存・反映しました');
+        });
+
+        // 長官の挨拶保存
+        document.getElementById('chief-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            appData.chief.title = document.getElementById('cms-chief-title').value.trim();
+            appData.chief.name = document.getElementById('cms-chief-name').value.trim();
+            appData.chief.message = document.getElementById('cms-chief-message').value.trim();
+            saveData('長官の挨拶を保存・反映しました');
+        });
+
+        // 通報フォーム送信
+        document.getElementById('report-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const rawDate = document.getElementById('rep-date').value;
+            const formattedDate = rawDate ? rawDate.replace('T', ' ').replace(/-/g, '/') : new Date().toLocaleString('ja-JP');
+            const newId = 'GP-2026-' + String(100 + appData.reports.length + Math.floor(Math.random() * 10)).padStart(4, '0');
+
+            appData.reports.unshift({
+                id: newId,
+                date: formattedDate,
+                game: document.getElementById('rep-game').value.trim(),
+                target: document.getElementById('rep-target').value.trim(),
+                category: document.getElementById('rep-category').value,
+                evidence: document.getElementById('rep-evidence').value.trim() || 'なし',
+                status: '受付済'
+            });
+
+            saveData('通報を受理し、案件一覧へ登録しました');
+            document.getElementById('report-receipt-id').textContent = newId;
+            document.getElementById('report-success-msg').classList.remove('hidden');
+            document.getElementById('report-form').reset();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // ログイン処理
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('login-id').value.trim();
+            const pw = document.getElementById('login-pw').value;
+            const errorBox = document.getElementById('login-error');
+
+            if (id === AUTH_ID && pw === AUTH_PW) {
+                isLoggedIn = true;
+                errorBox.classList.add('hidden');
+                document.getElementById('login-form').reset();
+                renderAuthNav();
+                showToast('ログインしました');
+                switchPage('dashboard');
+            } else {
+                errorBox.classList.remove('hidden');
+            }
+        });
+
+        function logout() {
+            isLoggedIn = false;
+            renderAuthNav();
+            showToast('ログアウトしました');
+            switchPage('home');
+        }
+
+        // モバイルメニュー開閉
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // XSS対策エスケープ
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // 初期描画
+        renderAuthNav();
+        renderPublicSite();
+    </script>
+</body>
+</html>
